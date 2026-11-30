@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/).
 
 ### Fixed
 
+- The standard library's `delete-file` resolves its path against the directory
+  set by `cd`, as `open` does.
 - Raise a catchable error when an explicit `cond` has no matching clause.
   Reported by @pyrex41.
 - Restrict quoted-data identity comparisons to symbols and the empty list;
