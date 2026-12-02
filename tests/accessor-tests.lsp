@@ -56,6 +56,24 @@
       (|shen-cl.dict-store| dictionary (vector 1 '(2)) :vector)
       (assert (eq (|shen-cl.dict-entry| dictionary (vector 1d0 '(2d0))) :vector)))
     (incf count 3)
+    ;; The property store is a native dictionary whatever bucket rule the
+    ;; kernel's own dict.kl uses: kernel writes must be visible to the native
+    ;; reader that compiled kernel code uses, and native writes to the kernel.
+    (flet ((native-get (key prop)
+             (|shen-cl.get/or| key prop |*property-vector*| (lambda () :missing))))
+      (|put| '|test.kernel| '|test.prop| 41 |*property-vector*|)
+      (assert (eql (native-get '|test.kernel| '|test.prop|) 41))
+      (|put| '|test.kernel| '|arity| 3 |*property-vector*|)
+      (assert (eql (native-get '|test.kernel| '|arity|) 3))
+      (|unput| '|test.kernel| '|test.prop| |*property-vector*|)
+      (assert (eq (native-get '|test.kernel| '|test.prop|) :missing))
+      (|shen-cl.dict-store| |*property-vector*| '|test.native|
+                            (list (cons '|test.prop| 42) (cons '|arity| 2)))
+      (assert (eql (|get| '|test.native| '|test.prop| |*property-vector*|) 42))
+      (assert (eql (|arity| '|test.native|) 2))
+      (|shen-cl.dict-remove| |*property-vector*| '|test.native|)
+      (assert (eql (|arity| '|test.native|) -1)))
+    (incf count 6)
     (format t "ACCESSOR-TESTS-PASS ~D~%" count)
     count))
 

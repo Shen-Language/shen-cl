@@ -65,7 +65,7 @@ endif
 # Set shared variables
 #
 
-KernelVersion=43.1
+KernelVersion=43.7
 
 UrlRoot=https://github.com/Shen-Language/shen-sources/releases/download
 KernelTag=shen-$(KernelVersion)
