@@ -10,9 +10,9 @@
 # verified.
 set -euo pipefail
 
-KERNEL_VERSION="43.1"
+KERNEL_VERSION="43.7"
 KERNEL_TAG="shen-${KERNEL_VERSION}"
-KERNEL_SHA256="900eedef44f440af78f9395ed06e689ce1604546fc309f5bc7c8bc84cc651920"
+KERNEL_SHA256="55911dd95b719aa0eaeff8fbd926fcbbb9cfafab04dc01f6e283750b9461e487"
 KERNEL_FOLDER="ShenOSKernel-${KERNEL_VERSION}"
 KERNEL_ARCHIVE="${KERNEL_FOLDER}.tar.gz"
 KERNEL_URL="https://github.com/Shen-Language/shen-sources/releases/download/${KERNEL_TAG}/${KERNEL_ARCHIVE}"
