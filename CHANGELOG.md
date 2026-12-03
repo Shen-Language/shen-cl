@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+
+- `make build-sbcl SbclControlStack=64MB` builds `bin/sbcl/shen` with a larger
+  control stack, for deep non-tail recursion, deep `shen.typecheck` proofs and
+  very large list literals. The default is unchanged.
+
 ### Changed
 
 - Upgrade to the community ShenOSKernel 43.7 kernel (Shen-Language/shen-sources

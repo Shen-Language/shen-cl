@@ -57,6 +57,10 @@ CLISP=clisp
 ECL=ecl
 SBCL=sbcl
 
+# Control stack size baked into bin/sbcl/shen, e.g. 64MB. Empty keeps the
+# default of the SBCL doing the build (normally 2MB).
+SbclControlStack=
+
 ifeq ($(TRAVIS_OS_NAME),windows)
 	SBCL="$(SBCL_PATH)/sbcl.exe" --core "$(SBCL_PATH)/sbcl.core"
 endif
@@ -163,7 +167,7 @@ build-ecl:
 
 .PHONY: build-sbcl
 build-sbcl:
-	$(SBCL) --non-interactive --load boot.lsp
+	$(SBCL) $(if $(SbclControlStack),--control-stack-size $(SbclControlStack)) --non-interactive --load boot.lsp
 
 #
 # Test an implementation

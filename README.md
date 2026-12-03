@@ -87,6 +87,26 @@ Kernel compilation retains global function bindings and interactive
 redefinition. SBCL block compilation is disabled for the kernel; see the
 optimization guide for the binding tradeoff.
 
+### SBCL control stack size
+
+Deep non-tail recursion, deep `shen.typecheck` proofs and very large list
+literals can end the process with `Control stack exhausted`, which
+`trap-error` does not catch. `bin/sbcl/shen` normally has SBCL's 2MB control
+stack. To build it with a larger one:
+
+```shell
+make build-sbcl SbclControlStack=64MB
+```
+
+Very deep typechecks also need more heap: with a 64MB stack, one that then ran
+out of heap passed after adding `SBCL="sbcl --dynamic-space-size 8GB"`.
+
+Both sizes are fixed in the executable when it is built, so prebuilt releases
+keep the defaults. A larger stack has a cost: on macOS, going from 2MB to 64MB
+was measured at about 60MB more memory at startup and about four times the
+garbage collection time. On Windows an earlier attempt at a larger stack had no
+effect; this setting has not been verified there.
+
 ## Building from a precompiled sources release
 
 The precompiled source releases (`shen-cl-vX.Y.Z-sources.tar.gz`) contain all the `.lsp` files required to build a working Shen executable (precompiled from `.shen` sources). To do so, run the `build-X` make target:
