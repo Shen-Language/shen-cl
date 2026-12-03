@@ -225,11 +225,16 @@
  (shen-cl.kl->lisp [thaw F])
  [(shen-cl.cl funcall) [(shen-cl.cl quote) F]])
 
-\\ A chain of `cons` calls forming a proper list collapses to a single
-\\ `list` call (already done by optimise-static-application; locked in here).
+\\ A list of constants is built once, as quoted data, so that a large literal
+\\ does not become a huge function.
 (assert-equal
  (shen-cl.kl->lisp [cons 1 [cons 2 []]])
- [(shen-cl.cl list) 1 2])
+ [(shen-cl.cl quote) [1 2]])
+
+\\ A computed element is consed onto the constant tail.
+(assert-equal
+ (shen-cl.compile-expression [cons X [cons 2 []]] [X])
+ [(shen-cl.cl cons) X [(shen-cl.cl quote) [2]]])
 
 \\ (length X) compiles to CL's optimised LIST-LENGTH instead of the
 \\ kernel's recursive length (ported from the official S41.1 backend).
