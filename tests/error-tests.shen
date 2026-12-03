@@ -160,3 +160,17 @@
                  (shen::|err.vector| #() 99)))
          (setf (symbol-function 'shen::|value|) lookup
                (symbol-function 'shen::|<-vector|) read-vector)))"))
+
+\\ --- eval-kl: a large literal of constants ---
+\\ 1600 rows of 50 numbers. As nested calls this is over 1MiB of code, which
+\\ SBCL/arm64 cannot assemble; as quoted data it is a single constant.
+(define err-test.data-row
+  R C -> (if (= C 50)
+             []
+             [cons (+ C (* R 50)) (err-test.data-row R (+ C 1))]))
+(define err-test.data-rows
+  1600 -> []
+  R -> [cons (err-test.data-row R 0) (err-test.data-rows (+ R 1))])
+(assert= "eval-kl runs a toplevel form holding a large literal" 1600
+  (eval-kl [let (intern "Rows") (err-test.data-rows 0)
+             [length (intern "Rows")]]))

@@ -352,6 +352,9 @@ but not otherwise.
   [add 1 X] -> [(kl increment) X]
   [add X 1] -> [(kl increment) X]
   [subtract X 1] -> [(kl decrement) X]
+  [Cons A B] -> [(cl quote) [(constant-value A) | (constant-value B)]]
+      where (and (= (cl cons) Cons) (not (value *compiling-shen-sources*))
+                 (constant? A) (constant? B))
   [Cons Exp [Quote []]] -> [(cl list) Exp]
       where (and (= (cl cons) Cons)
                  (= (cl quote) Quote))
@@ -359,6 +362,20 @@ but not otherwise.
       where (and (= (cl cons) Cons)
                  (= (cl list) List))
   Exp -> Exp)
+
+\\ A number, a string or quoted data: a list of these is built once, as data,
+\\ so that a large literal does not become a huge function. Only for code
+\\ compiled at run time: folding shen-cl's own sources too made SBCL's
+\\ mark-region GC fail its heap check while saving the image (SBCL 2.6.7 and
+\\ 2.6.9 on arm64 macOS).
+(define constant?
+  X -> true where (or (number? X) (string? X))
+  [Quote _] -> true where (= Quote (cl quote))
+  _ -> false)
+
+(define constant-value
+  [Quote X] -> X where (= Quote (cl quote))
+  X -> X)
 
 (define emit-static-application
   Op 2 Params Scope <- (not-fail

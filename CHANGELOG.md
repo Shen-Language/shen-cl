@@ -32,6 +32,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/).
 
 - The standard library's `delete-file` resolves its path against the directory
   set by `cd`, as `open` does.
+- A list of constants in code compiled at run time is now built once, as quoted
+  data. A large literal inside a `let` or a `define` no longer aborts SBCL on
+  arm64 with `The value -262145 is not of type (SIGNED-BYTE 19)`. Suggested by
+  @tizoc.
 - End the REPL at stdin EOF in the REPL's own read, as Shen/JIT does, instead
   of exiting from inside `read-byte` and `read-unit-string`. A program run at
   the REPL that reads `(stinput)` now gets `-1` from `read-byte` and an
