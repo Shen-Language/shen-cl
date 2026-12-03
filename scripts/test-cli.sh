@@ -253,6 +253,19 @@ for impl in sbcl clisp ecl; do
   test_impl "$impl"
 done
 
+# --- SbclControlStack (Makefile build setting), checked with a dry run ---
+# The Makefile needs GNU make, which the BSDs install as gmake.
+mk="$(command -v gmake 2>/dev/null || echo make)"
+out="$("$mk" -n build-sbcl SbclControlStack=64MB 2>&1)"
+assert_contains "--control-stack-size 64MB" "$out" "make: SbclControlStack sets the SBCL control stack size"
+# Clear MAKEFLAGS so a setting given to an outer make does not leak in.
+out="$(MAKEFLAGS= "$mk" -n build-sbcl 2>&1)"
+case "$out" in
+  *--control-stack-size*) bad "make: the default build should set no control stack size" ;;
+  *boot.lsp*)             ok  "make: the default build sets no control stack size" ;;
+  *)                      bad "make: dry run of build-sbcl did not mention boot.lsp" ;;
+esac
+
 echo "======================================"
 echo "CLI parity: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]
